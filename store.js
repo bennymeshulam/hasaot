@@ -8,10 +8,14 @@ window.ridesStore = onChange => {
   const put = (path, value) => {
     const parts = path.split("/").filter(Boolean);
     if (!parts.length) { tree = value; return; }
-    let node = (tree ??= {});
-    for (const p of parts.slice(0, -1)) node = node[p] ??= {};
-    if (value === null) delete node[parts.at(-1)];
-    else node[parts.at(-1)] = value;
+    const nodes = [(tree ??= {})];
+    for (const p of parts.slice(0, -1)) nodes.push(nodes.at(-1)[p] ??= {});
+    if (value !== null) { nodes.at(-1)[parts.at(-1)] = value; return; }
+    // Like the database, drop parents left empty, so nothing blank stays on screen.
+    for (let i = parts.length - 1; i >= 0; i--) {
+      delete nodes[i][parts[i]];
+      if (Object.keys(nodes[i]).length) break;
+    }
   };
   const putAll = (path, data) => { for (const [k, v] of Object.entries(data)) put(path + "/" + k, v); };
   const emit = state => onChange(tree, state);

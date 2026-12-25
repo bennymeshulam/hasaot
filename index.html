@@ -55,7 +55,7 @@ dialog h2{margin:0 0 12px}dialog label{display:block;margin-top:12px;font-weight
 <div class="bar"><button class="go" data-a="share">שליחת הלוח לוואטסאפ</button><button data-a="add">הוספת אימון</button></div>
 <div class="ft"><button class="lnk" data-a="set">משפחות ושעות קבועות</button><button class="lnk" data-a="stats">סיכום</button></div></div></main>
 <dialog id="dlg"></dialog><div id="toast" role="status" hidden></div>
-<script src="config.js"></script><script src="store.js?v=2"></script>
+<script src="config.js"></script><script src="store.js?v=3"></script>
 <script>
 {
 const $=id=>document.getElementById(id),esc=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt()+';');
@@ -135,7 +135,7 @@ function stats(){const c=count();
 function settings(){const fs=active(),gone=fams().filter(f=>f.off);
   show(`<form><h2>משפחות ושעות קבועות</h2><p class="mut">השינוי יופיע אצל כולם. כדי להסיר משפחה, מחקו את השם.</p>${fs.map((f,i)=>`<label for="f${i}">משפחה ${i+1}</label><input id="f${i}" maxlength="30" value="${esc(f.name)}">`).join('')}<label for="fn">משפחה נוספת</label><input id="fn" maxlength="30">${gone.length?`<p class="mut">משפחות שהוסרו</p><div class="pk">${gone.map(f=>`<button type="button" data-r="${esc(f.id)}">${cap(f.c)}להחזיר את ${esc(f.name)}</button>`).join('')}</div>`:''}
   ${DAYS.map((n,i)=>`<label for="s${i}">יום ${n}</label><textarea id="s${i}" rows="${Math.max(1,(db.schedule?.[i]||'').split('|').length)}" maxlength="300" placeholder="אין אימון">${esc((db.schedule?.[i]||'').split('|').map(x=>x.trim()).join('\n'))}</textarea>`).join('')}<div class="row"><button class="go">שמירה</button><button type="button" class="lnk" data-x>סגירה</button></div></form>`);
-  $('dlg').onclick=e=>{if(e.target.closest('[data-x]'))close();const b=e.target.closest('[data-r]');if(b){close();save('families/'+b.dataset.r,{off:null},'המשפחה חזרה ללוח')}};
+  $('dlg').onclick=e=>{if(e.target.closest('[data-x]'))close();const b=e.target.closest('[data-r]');if(b){b.disabled=true;save('families/'+b.dataset.r,{off:null}).then(ok=>{b.disabled=ok;b.textContent=ok?'המשפחה חזרה ללוח':'לא נשמר, לחצו שוב'})}};
   $('dlg').querySelector('form').onsubmit=async e=>{e.preventDefault();const p={},u={};
     // only what changed is written, so two people editing do not undo each other
     fs.forEach((f,i)=>{const v=$('f'+i).value.trim();if(!v){p[`families/${f.id}/off`]=true;u[`families/${f.id}/off`]=null}else if(v!==f.name){p[`families/${f.id}/name`]=v;u[`families/${f.id}/name`]=f.name}});
