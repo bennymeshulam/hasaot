@@ -1,0 +1,169 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl"><head><meta charset="utf-8">
+<title>לוח הסעות</title>
+<meta name="robots" content="noindex"><meta name="referrer" content="no-referrer">
+<meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#0a6fa8">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'%3E%3Crect width='40' height='40' rx='9' fill='%230a6fa8'/%3E%3Cpath d='M7 25a13 13 0 0 1 26 0z' fill='%23ffd23f'/%3E%3C/svg%3E">
+<link href="https://fonts.googleapis.com/css2?family=Rubik:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#07202f);--ink:light-dark(#0b2a3d,#eaf5fb);--soft:light-dark(#4c6778,#9dbccd);--line:light-dark(#cfe0ea,#1d4359);--tile:light-dark(#e6f4fb,#0e3044);--pool:light-dark(#0a6fa8,#0a4c74);--act:light-dark(#0a6fa8,#5cc3f2);--on:light-dark(#fff,#04202f);--red:light-dark(#c92a2a,#ff8f86)}
+*{box-sizing:border-box;min-width:0}[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Rubik,Arial,sans-serif;overflow-x:clip}
+.in{max-width:760px;margin:auto;padding-inline:16px}
+header{background:var(--pool);color:#fff;padding-block:20px 0;overflow:hidden}
+.rope{height:12px;margin-top:18px;background:repeating-linear-gradient(90deg,#e03b3b 0 22px,#0000 22px 25px,#fff 25px 47px,#0000 47px 50px);border-block:2px solid #0003}
+h1{font-size:32px;line-height:1.1;margin:0}h2{font-size:22px;margin:36px 0 12px}h3{font-size:20px;line-height:1.2;margin:0}
+.top{display:flex;justify-content:space-between;align-items:center;gap:12px}
+#net{margin:6px 0 0;font-size:15px}#net.off{font-weight:700;background:#fff;color:#b01f1f;padding:4px 10px;border-radius:6px;width:fit-content}
+button,input,textarea{font:inherit;color:inherit;min-height:44px;border-radius:10px;border:1px solid var(--line);background:var(--bg);padding:8px 14px}
+button{cursor:pointer;font-weight:500}button:disabled{opacity:.5;cursor:default}textarea{width:100%;display:block}
+:focus-visible{outline:3px solid var(--act);outline-offset:2px}header :focus-visible{outline-color:#fff}
+header button{background:#fff2;border-color:#fff6;color:#fff;display:flex;align-items:center;gap:8px}
+.go{background:var(--act);border-color:var(--act);color:var(--on);font-weight:700}.lnk{border:0;background:none;color:var(--act);padding-inline:6px}
+.wk{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:18px}.wk div{text-align:center}.wk b{display:block;font-size:20px;line-height:1.25}
+main{padding-block:16px 60px}
+#sum{margin:0 0 14px;font-size:18px;font-weight:500}
+.day{border:1px solid var(--line);border-radius:16px;padding:16px;margin-bottom:14px}
+.day.past{opacity:.72}.day.now{border:2px solid var(--act)}
+.hd{display:flex;justify-content:space-between;align-items:center;gap:8px}.hd small{color:var(--soft);font-size:15px;font-weight:400}
+.tm{margin:2px 0 0;padding:0;list-style:none;color:var(--soft)}
+.nt{margin:8px 0 0;font-weight:500;overflow-wrap:anywhere;white-space:pre-line}
+.sl{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:12px}
+.s{background:var(--tile);border-radius:12px;padding:10px;display:flex;flex-direction:column;gap:6px}
+.s>span{font-size:15px;color:var(--soft)}
+.s .t{display:flex;align-items:center;gap:8px;border:0;background:none;padding:4px 0;font-size:19px;font-weight:700;text-align:start;flex:1;min-height:52px}
+.s .t span{overflow-wrap:anywhere}
+.s.e{background:none;border:2px dashed var(--red);padding:8px}.s.e>span b{color:var(--red)}
+.s .go{min-height:52px;padding:6px 8px}.s .lnk{font-size:15px}
+.cap{width:34px;height:25px;flex:none}
+.st{display:grid;grid-template-columns:108px 1fr 104px;gap:10px;align-items:center;padding:10px 0;border-bottom:1px solid var(--line)}
+.st b{display:flex;align-items:center;gap:8px}.br{display:flex;height:16px}.br i{height:100%}.br i+i{opacity:.5}
+.st span:last-child{text-align:end;line-height:1.2}.st small{display:block;color:var(--soft);font-size:14px}
+.mut{color:var(--soft);font-size:15px;margin:8px 0}.bar{display:flex;flex-wrap:wrap;gap:10px;margin-top:16px}.bar .go{flex:1 1 220px;min-height:52px}
+dialog{border:0;border-radius:18px;padding:20px;width:min(440px,calc(100vw - 24px));max-height:calc(100dvh - 32px);background:var(--bg);color:var(--ink)}dialog::backdrop{background:#04202fb0}
+dialog h2{margin:0 0 12px}dialog label{display:block;margin-top:12px;font-weight:500}dialog input{width:100%}
+.pk{display:grid;gap:8px}.pk button{display:flex;align-items:center;gap:10px;min-height:54px;text-align:start}.pk button small{margin-inline-start:auto;color:var(--soft);font-weight:400}
+.pk [aria-pressed=true]{border:2px solid var(--act)}.row{display:flex;gap:8px;margin-top:10px}.row input{flex:1}
+#toast{position:fixed;z-index:9;bottom:16px;inset-inline:16px;max-width:460px;margin:auto;background:#0b2a3d;color:#fff;border:1px solid #fff4;border-radius:12px;padding:8px 16px;min-height:56px;display:flex;align-items:center;justify-content:space-between;gap:12px}#toast button{background:none;border:0;color:#ffd23f;font-weight:700}
+.msg{padding:28px 0;font-size:18px}
+@media(max-width:380px){.cap{width:26px;height:19px}.s .t{font-size:17px}.sl{gap:8px}}
+</style></head><body>
+<header><div class="in"><div class="top"><h1 id="ttl">לוח הסעות</h1><button id="me" data-a="me" hidden></button></div>
+<p id="net" role="status">מתחבר...</p>
+<div class="wk" id="wk" hidden><button data-a="prev">שבוע קודם</button><div><b id="rng"></b><span id="rel"></span></div><button data-a="next">שבוע הבא</button></div></div><div class="rope"></div></header>
+<main class="in"><p class="msg" id="msg">טוען את הלוח...</p><div id="app" hidden>
+<p id="sum"></p><div id="days"></div>
+<div class="bar"><button class="go" data-a="share">שליחת הלוח לוואטסאפ</button><button data-a="add">הוספת אימון</button></div>
+<h2>מי נסע כמה</h2><div id="stats"></div><p class="mut">כולל נסיעות שכבר שובצו לשבועות הקרובים. אימון שבוטל לא נספר.</p>
+<button class="lnk" data-a="set">משפחות ושעות קבועות</button></div></main>
+<dialog id="dlg"></dialog><div id="toast" role="status" hidden></div>
+<script src="config.js"></script><script src="store.js"></script>
+<script>
+{
+const $=id=>document.getElementById(id),esc=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt()+';');
+const DAYS=['ראשון','שני','שלישי','רביעי','חמישי','שישי','שבת'],COL=['#e0a800','#e0559a','#2f9e6e','#7a5be0','#e8662c','#1c9fb8','#a0522d','#5b6b7a'];
+const ROLE={go:{t:'הלוך',take:'אנחנו מסיעים',who:'מי מסיע הלוך'},back:{t:'חזור',take:'אנחנו אוספים',who:'מי אוסף חזור'}};
+// dates are handled as local yyyy-mm-dd strings; noon keeps clear of clock changes
+const D=s=>new Date(s+'T12:00'),iso=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
+const plus=(s,n)=>{const d=D(s);d.setDate(d.getDate()+n);return iso(d)},dm=s=>D(s).getDate()+'.'+(D(s).getMonth()+1);
+const today=()=>iso(new Date());
+// from Friday on, the board shows the coming week
+const base=()=>{const t=today(),w=D(t).getDay();return plus(t,w>=5?7-w:-w)};
+let db=null,off=0,me=null,sig='',state='',timer;
+try{me=localStorage.getItem('rides-me')}catch{}
+const fams=()=>Object.entries(db?.families||{}).map(([id,f],i)=>({id,...f,c:COL[i%COL.length]})),active=()=>fams().filter(f=>!f.off);
+// a slot holds a family id, or "~" and a free-text name
+const who=v=>v?.[0]==='~'?{name:v.slice(1),c:'#5b6b7a'}:fams().find(f=>f.id===v)||{name:'?',c:'#5b6b7a'};
+const cap=c=>`<svg class="cap" viewBox="0 0 34 25" aria-hidden="true"><path d="M2 22C2 9 9 2 18 2s14 8 14 20z" fill="${c}"/><path d="M9 16C10 9 13 6 18 5" fill="none" stroke="#fff" stroke-opacity=".6" stroke-width="2.5" stroke-linecap="round"/><path d="M1 22h32" stroke="#0004" stroke-width="3"/></svg>`;
+const day=d=>{const r=db?.days?.[d]||{};return{...r,text:r.text??db?.schedule?.[D(d).getDay()]??''}};
+const week=()=>plus(base(),off*7),dates=()=>[0,1,2,3,4,5,6].map(n=>plus(week(),n)).filter(d=>db?.schedule?.[D(d).getDay()]||db?.days?.[d]);
+const count=()=>{const c={};for(const r of Object.values(db?.days||{}))if(!r.cancelled)for(const k of ['go','back'])if(r[k])(c[r[k]]??={go:0,back:0})[k]++;return c};
+const total=(c,id)=>(c[id]?.go||0)+(c[id]?.back||0),rides=n=>n===0?'אין נסיעות':n===1?'נסיעה אחת':n===2?'שתי נסיעות':n+' נסיעות';
+
+function toast(t,undo){clearTimeout(timer);const x=$('toast');x.hidden=false;x.textContent='';const s=document.createElement('span');s.textContent=t;x.append(s);
+  if(undo){const b=document.createElement('button');b.textContent='ביטול';b.onclick=()=>{x.hidden=true;undo()};x.append(b)}timer=setTimeout(()=>x.hidden=true,6000)}
+const failed=()=>toast('לא נשמר. בדקו את החיבור לאינטרנט ונסו שוב');
+async function save(path,data,ok,undo){try{await store.patch(path,data);if(ok)toast(ok,undo);return true}catch{failed();return false}}
+// checks what is stored now, so nobody silently overrides a family that signed up a moment ago
+async function assign(d,k,v,seen){
+  try{const now=await store.read(`days/${d}/${k}`);
+    if((now||null)!==(seen||null)){await store.patch('days/'+d,{[k]:now||null});return toast(now?`${who(now).name} כבר שם. הלוח עודכן`:'הנסיעה התפנתה בינתיים. הלוח עודכן')}
+    if((v||null)===(seen||null))return;
+    await store.patch('days/'+d,{[k]:v||null});
+    toast(v?`${ROLE[k].t} יום ${DAYS[D(d).getDay()]}: ${who(v).name}`:'הנסיעה פנויה שוב',()=>assign(d,k,seen,v))
+  }catch{failed()}}
+
+function slot(d,k,r){const v=r[k],a=`data-d="${d}" data-k="${k}"`;
+  if(v)return`<div class="s"><span>${ROLE[k].t}</span><button class="t" data-a="pick" ${a} aria-label="${ROLE[k].t}: ${esc(who(v).name)}. לחצו לשינוי">${cap(who(v).c)}<span>${esc(who(v).name)}</span></button></div>`;
+  return`<div class="s e"><span>${ROLE[k].t} · <b>פנוי</b></span><button class="go" data-a="take" ${a}>${ROLE[k].take}</button><button class="lnk" data-a="pick" ${a}>משפחה אחרת</button></div>`}
+function paint(){
+  if(!db)return;const t=today(),ds=dates(),c=count(),fs=active();
+  const s=JSON.stringify([db,off,me,t]);if(s===sig)return;sig=s;
+  document.title=$('ttl').textContent=db.title||'לוח הסעות';
+  const m=fams().find(f=>f.id===me&&!f.off);$('me').hidden=false;$('me').innerHTML=m?cap(m.c)+esc(m.name):'מי אתם?';
+  $('wk').hidden=false;$('rng').textContent=dm(week())+' עד '+dm(plus(week(),6));
+  $('rel').textContent=off===0?(D(t).getDay()>=5?'השבוע הקרוב':'השבוע'):off===1?'שבוע אחרי':off===-1?'שבוע שעבר':off>0?`בעוד ${off} שבועות`:`לפני ${-off} שבועות`;
+  const open=ds.filter(d=>d>=t&&!day(d).cancelled).reduce((n,d)=>n+['go','back'].filter(k=>!day(d)[k]).length,0),up=ds.some(d=>d>=t);
+  $('sum').textContent=!ds.length?'אין אימונים בשבוע הזה':!up?'השבוע הזה כבר עבר':open===0?'הכול משובץ':open===1?'נשארה נסיעה אחת פנויה':`נשארו ${open} נסיעות פנויות`;
+  $('days').innerHTML=ds.map(d=>{const r=day(d);return`<section class="day${d<t?' past':d===t?' now':''}"><div class="hd"><h3>יום ${DAYS[D(d).getDay()]} <small>${dm(d)}${d===t?' · היום':''}</small></h3><button class="lnk" data-a="edit" data-d="${d}">הערה ושעות</button></div>
+  ${r.cancelled?'<p class="nt">אין אימון</p>':`<ul class="tm">${r.text.split('|').map(x=>`<li>${esc(x.trim())}</li>`).join('')}</ul>`}${r.note?`<p class="nt">${esc(r.note)}</p>`:''}
+  ${r.cancelled?'':`<div class="sl">${slot(d,'go',r)}${slot(d,'back',r)}</div>`}</section>`}).join('');
+  const mx=Math.max(1,...fs.map(f=>total(c,f.id)));
+  $('stats').innerHTML=fs.map(f=>{const x=c[f.id]||{go:0,back:0};return`<div class="st"><b>${cap(f.c)}${esc(f.name)}</b><div class="br"><i style="width:${x.go/mx*100}%;background:${f.c}"></i><i style="width:${x.back/mx*100}%;background:${f.c}"></i></div><span><b style="display:block">${total(c,f.id)}</b><small>${x.go} הלוך, ${x.back} חזור</small></span></div>`}).join('');
+}
+function show(html){$('dlg').innerHTML=html;if(!$('dlg').open)$('dlg').showModal()}
+const close=()=>$('dlg').close();
+function pickMe(then){
+  show(`<h2>מאיזו משפחה אתם?</h2><div class="pk">${active().map(f=>`<button data-m="${esc(f.id)}" aria-pressed="${f.id===me}">${cap(f.c)}המשפחה של ${esc(f.name)}</button>`).join('')}</div><p class="mut">נשמר רק במכשיר הזה, כדי שתוכלו להירשם בלחיצה אחת.</p><button class="lnk" data-x>סגירה</button>`);
+  $('dlg').onclick=e=>{const b=e.target.closest('button');if(!b)return;close();if('x' in b.dataset)return;me=b.dataset.m;try{localStorage.setItem('rides-me',me)}catch{}paint();then?.()}}
+function pick(d,k){const seen=day(d)[k],c=count(),fs=active(),mn=Math.min(...fs.map(f=>total(c,f.id)));
+  show(`<h2>${ROLE[k].who}, יום ${DAYS[D(d).getDay()]} ${dm(d)}</h2><div class="pk">${fs.map(f=>`<button data-v="${esc(f.id)}" aria-pressed="${f.id===seen}">${cap(f.c)}${esc(f.name)}<small>${rides(total(c,f.id))}${total(c,f.id)===mn?', הכי מעט':''}</small></button>`).join('')}${seen?'<button data-v="">לפנות את הנסיעה</button>':''}</div>
+  <form><label for="oth">מישהו אחר</label><div class="row" style="margin-top:4px"><input id="oth" maxlength="30" placeholder="למשל סבתא רות" value="${seen?.[0]==='~'?esc(seen.slice(1)):''}"><button>שיבוץ</button></div></form><button class="lnk" data-x>סגירה</button>`);
+  $('dlg').onclick=e=>{const b=e.target.closest('button');if(!b)return;if('x' in b.dataset)close();else if('v' in b.dataset){close();assign(d,k,b.dataset.v,seen)}};
+  $('dlg').querySelector('form').onsubmit=e=>{e.preventDefault();const n=$('oth').value.trim();if(!n)return;close();const f=fs.find(f=>f.name===n);assign(d,k,f?f.id:'~'+n,seen)}}
+function edit(d){const r=day(d),def=db.schedule?.[D(d).getDay()]||'';
+  show(`<form><h2>יום ${DAYS[D(d).getDay()]} ${dm(d)}</h2><label for="nte">הערה</label><textarea id="nte" rows="2" maxlength="300">${esc(r.note)}</textarea><label for="hrs">שעות האימון בתאריך הזה</label><textarea id="hrs" rows="3" maxlength="300">${esc(r.text.split('|').map(x=>x.trim()).join('\n'))}</textarea>
+  <div class="row"><button class="go">שמירה</button><button type="button" data-c>${r.cancelled?'יש אימון בכל זאת':'אין אימון ביום הזה'}</button><button type="button" class="lnk" data-x>סגירה</button></div></form>`);
+  const old={note:db.days?.[d]?.note??null,text:db.days?.[d]?.text??null};
+  $('dlg').onclick=e=>{const b=e.target.closest('button');if(!b)return;if('x' in b.dataset)close();if('c' in b.dataset){close();const v=r.cancelled?null:true;save('days/'+d,{cancelled:v},v?'האימון סומן כמבוטל':'האימון חזר ללוח',()=>save('days/'+d,{cancelled:v?null:true}))}};
+  $('dlg').querySelector('form').onsubmit=async e=>{e.preventDefault();const x=lines($('hrs').value);if(await save('days/'+d,{note:$('nte').value.trim()||null,text:!x||x===def?null:x},'נשמר',()=>save('days/'+d,old)))close()}}
+const lines=s=>s.split('\n').map(x=>x.trim()).filter(Boolean).join(' | ');
+function add(){
+  show(`<form><h2>הוספת אימון</h2><label for="adt">תאריך</label><input id="adt" type="date" required value="${week()<today()?today():week()}"><label for="ahr">שעות</label><textarea id="ahr" rows="2" maxlength="300" required placeholder="16:00-18:00 אולם"></textarea><div class="row"><button class="go">הוספה</button><button type="button" class="lnk" data-x>סגירה</button></div></form>`);
+  $('dlg').onclick=e=>{if(e.target.closest('[data-x]'))close()};
+  $('dlg').querySelector('form').onsubmit=async e=>{e.preventDefault();const d=$('adt').value,x=lines($('ahr').value);if(!x)return;const o=db.days?.[d]||{};
+    if(await save('days/'+d,{text:x,cancelled:null},'האימון נוסף',()=>save('days/'+d,{text:o.text??null,cancelled:o.cancelled??null}))){close();const w=plus(d,-D(d).getDay());off=Math.round((D(w)-D(base()))/6048e5);paint()}}}
+function settings(){const fs=active();
+  show(`<form><h2>משפחות ושעות קבועות</h2><p class="mut">השינוי יופיע אצל כולם. כדי להסיר משפחה, מחקו את השם.</p>${fs.map((f,i)=>`<label for="f${i}">משפחה ${i+1}</label><input id="f${i}" maxlength="30" value="${esc(f.name)}">`).join('')}<label for="fn">משפחה נוספת</label><input id="fn" maxlength="30">
+  ${DAYS.map((n,i)=>`<label for="s${i}">יום ${n}</label><textarea id="s${i}" rows="${Math.max(1,(db.schedule?.[i]||'').split('|').length)}" maxlength="300" placeholder="אין אימון">${esc((db.schedule?.[i]||'').split('|').map(x=>x.trim()).join('\n'))}</textarea>`).join('')}<div class="row"><button class="go">שמירה</button><button type="button" class="lnk" data-x>סגירה</button></div></form>`);
+  $('dlg').onclick=e=>{if(e.target.closest('[data-x]'))close()};
+  $('dlg').querySelector('form').onsubmit=async e=>{e.preventDefault();const p={};
+    // only what changed is written, so two people editing do not undo each other
+    fs.forEach((f,i)=>{const v=$('f'+i).value.trim();if(!v)p[`families/${f.id}/off`]=true;else if(v!==f.name)p[`families/${f.id}/name`]=v});
+    const n=$('fn').value.trim();if(n)p[`families/f${Date.now().toString(36)}/name`]=n;
+    DAYS.forEach((_,i)=>{const v=lines($('s'+i).value),o=db.schedule?.[i]||'';if(v!==lines(o.replaceAll('|','\n')))p['schedule/d'+i]=v||null});
+    if(!Object.keys(p).length)return close();
+    if(await save('',p,'נשמר'))close()}}
+function share(){const t=today(),ds=dates();
+  const x=[`*${db.title||'לוח הסעות'}*`,`שבוע ${dm(week())} עד ${dm(plus(week(),6))}`,''];
+  for(const d of ds){const r=day(d);x.push(`*יום ${DAYS[D(d).getDay()]} ${dm(d)}*`);if(r.cancelled)x.push('אין אימון');else x.push(...r.text.split('|').map(s=>s.trim()),`הלוך: ${r.go?who(r.go).name:'פנוי'}`,`חזור: ${r.back?who(r.back).name:'פנוי'}`);if(r.note)x.push('הערה: '+r.note);x.push('')}
+  if(store.link)x.push('להרשמה: '+store.link);
+  open('https://wa.me/?text='+encodeURIComponent(x.join('\n').trim()),'_blank','noopener')}
+
+document.addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(!b)return;const{a,d,k}=b.dataset;
+  if(a==='prev'||a==='next'){off+=a==='next'?1:-1;paint()}
+  if(a==='me')pickMe();if(a==='pick')pick(d,k);if(a==='edit')edit(d);if(a==='add')add();if(a==='set')settings();if(a==='share')share();
+  if(a==='take'){const go=()=>assign(d,k,me,null);active().some(f=>f.id===me)?go():pickMe(go)}});
+// schedule keys are d0..d6: plain numbers would come back from Firebase as an array
+const norm=t=>t&&{...t,schedule:Object.fromEntries(Object.entries(t.schedule||{}).map(([k,v])=>[k.replace('d',''),v]))};
+const store=ridesStore((tree,st)=>{state=st;if(tree)db=norm(tree);
+  $('net').className=st==='off'||st==='denied'?'off':'';
+  $('net').textContent=st==='preview'?'תצוגה מקדימה: שינויים כאן לא נשמרים':st==='on'?'מחובר, שינויים מופיעים אצל כולם מיד':st==='denied'?'אין גישה ללוח':'אין חיבור, מנסה שוב';
+  $('app').hidden=!db;$('msg').hidden=!!db;
+  if(!db)$('msg').textContent=st==='denied'?'הקישור לא נכון או לא מלא. בקשו אותו שוב בקבוצה.':st==='on'?'הלוח עדיין ריק.':'אין חיבור לאינטרנט. הלוח ייטען כשהחיבור יחזור.';
+  paint()});
+if(!store){$('net').hidden=true;$('msg').textContent='כדי לראות את הלוח צריך לפתוח את הקישור המלא שנשלח בקבוצה.'}
+// a page left open moves to the next day and week by itself
+setInterval(paint,60000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)paint()});
+}
+</script></body></html>
