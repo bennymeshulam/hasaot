@@ -1,6 +1,7 @@
 // Shared storage over the Firebase Realtime Database REST API.
 // The group key arrives in the link (?k=...) and is remembered on the device.
-// store.patch(path, {field: value}) writes; null removes. store.read(path) reads fresh.
+// store.patch(path, {field: value}) writes; null removes. store.swap(path, seen, value) writes
+// only if the stored value is still the one the person saw, and returns what was there.
 window.ridesStore = onChange => {
   let tree = null;
   // Firebase drops nulls and empty objects, so null means "remove".
@@ -20,7 +21,12 @@ window.ridesStore = onChange => {
     tree = structuredClone(window.RIDES_PREVIEW);
     setTimeout(() => emit("preview"));
     return {
-      link: "", read: async path => path.split("/").reduce((n, p) => n?.[p], tree) ?? null,
+      link: "",
+      swap: async (path, seen, value) => {
+        const now = path.split("/").reduce((n, p) => n?.[p], tree) ?? null;
+        if (now === seen) { put(path, value); emit("preview"); }
+        return now;
+      },
       patch: async (path, data) => { putAll(path, data); emit("preview"); },
     };
   }
@@ -31,7 +37,7 @@ window.ridesStore = onChange => {
   const root = window.RIDES_DB + "/" + key;
   const timeout = ms => AbortSignal.timeout?.(ms);
 
-  let source, last = 0, live = false, loaded = false, pulling = false;
+  let source, last = 0, live = false, loaded = false, pulling = false, wait = 0;
   const good = () => {
     if (!loaded) try { localStorage.setItem("rides-key", key); } catch {}
     loaded = true; emit("on");
@@ -40,14 +46,18 @@ window.ridesStore = onChange => {
 
   // Plain read, used whenever the live stream is refused or silent.
   const pull = async () => {
-    if (live || pulling || document.hidden) return;
+    if (live || pulling || document.hidden || Date.now() < wait) return;
     pulling = true;
     try {
       const res = await fetch(root + ".json", { cache: "no-store", signal: timeout(8000) });
       if (!res.ok) throw res.status;
       const data = await res.json();
       if (!live) { tree = data; good(); }
-    } catch (e) { if (!live) bad(e); }
+    } catch (e) {
+      // A refused key will not start working in seconds, so ask only once a minute.
+      if (e === 401) wait = Date.now() + 60000;
+      if (!live) bad(e);
+    }
     finally { pulling = false; }
   };
   const connect = () => {
@@ -69,10 +79,19 @@ window.ridesStore = onChange => {
 
   return {
     link: location.origin + location.pathname + "?k=" + key,
-    read: async path => {
-      const res = await fetch(root + "/" + path + ".json", { cache: "no-store", signal: timeout(10000) });
-      if (!res.ok) throw Error(res.status);
-      return res.json();
+    swap: async (path, seen, value) => {
+      const url = root + "/" + path + ".json";
+      // The database refuses the write (412) if someone saved in between; then look again.
+      for (let i = 0; i < 3; i++) {
+        const res = await fetch(url, { cache: "no-store", headers: { "X-Firebase-ETag": "true" }, signal: timeout(10000) });
+        if (!res.ok) throw Error(res.status);
+        const now = await res.json();
+        if (now !== seen) { put(path, now); emit("on"); return now; }
+        const saved = await fetch(url, { method: "PUT", body: JSON.stringify(value), headers: { "if-match": res.headers.get("ETag") }, signal: timeout(10000) });
+        if (saved.ok) { put(path, value); emit("on"); return now; }
+        if (saved.status !== 412) throw Error(saved.status);
+      }
+      throw Error("busy");
     },
     patch: async (path, data) => {
       const res = await fetch(root + "/" + path + ".json", { method: "PATCH", body: JSON.stringify(data), signal: timeout(10000) });

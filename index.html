@@ -55,7 +55,7 @@ dialog h2{margin:0 0 12px}dialog label{display:block;margin-top:12px;font-weight
 <div class="bar"><button class="go" data-a="share">שליחת הלוח לוואטסאפ</button><button data-a="add">הוספת אימון</button></div>
 <div class="ft"><button class="lnk" data-a="set">משפחות ושעות קבועות</button><button class="lnk" data-a="stats">סיכום</button></div></div></main>
 <dialog id="dlg"></dialog><div id="toast" role="status" hidden></div>
-<script src="config.js"></script><script src="store.js"></script>
+<script src="config.js"></script><script src="store.js?v=2"></script>
 <script>
 {
 const $=id=>document.getElementById(id),esc=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt()+';');
@@ -82,13 +82,13 @@ function toast(t,undo){clearTimeout(timer);const x=$('toast');x.hidden=false;x.t
 const failed=()=>toast('לא נשמר. בדקו את החיבור לאינטרנט ונסו שוב');
 async function save(path,data,ok,undo){try{await store.patch(path,data);if(ok)toast(ok,undo);return true}catch{failed();return false}}
 // checks what is stored now, so nobody silently overrides a family that signed up a moment ago
+let busy=false;
 async function assign(d,k,v,seen){
-  try{const now=await store.read(`days/${d}/${k}`);
-    if((now||null)!==(seen||null)){await store.patch('days/'+d,{[k]:now||null});return toast(now?`${who(now).name} כבר שם. הלוח עודכן`:'הנסיעה התפנתה בינתיים. הלוח עודכן')}
-    if((v||null)===(seen||null))return;
-    await store.patch('days/'+d,{[k]:v||null});
-    toast(v?`${ROLE[k].t} יום ${DAYS[D(d).getDay()]}: ${who(v).name}`:'הנסיעה פנויה שוב',()=>assign(d,k,seen,v))
-  }catch{failed()}}
+  if(busy)return;busy=true;v||=null;seen||=null;
+  try{const now=v===seen?seen:await store.swap(`days/${d}/${k}`,seen,v);
+    if(now!==seen)toast(now?`${who(now).name} כבר שם. הלוח עודכן`:'הנסיעה התפנתה בינתיים. הלוח עודכן');
+    else if(v!==seen)toast(v?`${ROLE[k].t} יום ${DAYS[D(d).getDay()]}: ${who(v).name}`:'הנסיעה פנויה שוב',()=>assign(d,k,seen,v))
+  }catch{failed()}finally{busy=false}}
 
 function slot(d,k,r){const v=r[k],a=`data-d="${d}" data-k="${k}"`;
   if(v)return`<div class="s"><span>${ROLE[k].t}</span><button class="t" data-a="pick" ${a} aria-label="${ROLE[k].t}: ${esc(who(v).name)}. לחצו לשינוי">${cap(who(v).c)}<span>${esc(who(v).name)}</span></button></div>`;
