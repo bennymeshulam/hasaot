@@ -24,7 +24,7 @@ header button{background:#fff2;border-color:#fff6;color:#fff;display:flex;align-
 main{padding-block:16px 60px}
 #sum{margin:0 0 14px;font-size:18px;font-weight:500}
 .day{border:1px solid var(--line);border-radius:16px;padding:16px;margin-bottom:14px}
-.day.past{opacity:.72}.day.now{border:2px solid var(--act)}
+.day.past{opacity:.72}.day.no{background:var(--tile);border-style:dashed}.day.no h3{color:var(--soft);font-weight:500}.day.now{border:2px solid var(--act)}
 .hd{display:flex;justify-content:space-between;align-items:center;gap:8px}.hd small{color:var(--soft);font-size:15px;font-weight:400}
 .tm{margin:2px 0 0;padding:0;list-style:none;color:var(--soft)}
 .nt{margin:8px 0 0;font-weight:500;overflow-wrap:anywhere;white-space:pre-line}
@@ -51,7 +51,7 @@ dialog h2{margin:0 0 12px}dialog label{display:block;margin-top:12px;font-weight
 <p id="net" role="status">מתחבר...</p>
 <div class="wk" id="wk" hidden><button data-a="prev">שבוע קודם</button><div><b id="rng"></b><span id="rel"></span></div><button data-a="next">שבוע הבא</button></div></div><div class="rope"></div></header>
 <main class="in"><p class="msg" id="msg">טוען את הלוח...</p><div id="app" hidden>
-<p id="sum"></p><div id="days"></div>
+<button class="lnk" data-a="now" id="now" hidden>חזרה לשבוע הקרוב</button><p id="sum"></p><div id="days"></div>
 <div class="bar"><button class="go" data-a="share">שליחת הלוח לוואטסאפ</button><button data-a="add">הוספת אימון</button></div>
 <div class="ft"><button class="lnk" data-a="set">משפחות ושעות קבועות</button><button class="lnk" data-a="stats">סיכום</button></div></div></main>
 <dialog id="dlg"></dialog><div id="toast" role="status" hidden></div>
@@ -100,9 +100,10 @@ function paint(){
   const m=fams().find(f=>f.id===me&&!f.off);$('me').hidden=false;$('me').innerHTML=m?cap(m.c)+esc(m.name):'מי אתם?';
   $('wk').hidden=false;$('rng').textContent=dm(week())+' עד '+dm(plus(week(),6));
   $('rel').textContent=off===0?(D(t).getDay()>=5?'השבוע הקרוב':'השבוע'):off===1?'שבוע אחרי':off===-1?'שבוע שעבר':off>0?`בעוד ${off} שבועות`:`לפני ${-off} שבועות`;
+  $('now').hidden=off===0;
   const open=ds.filter(d=>d>=t&&!day(d).cancelled).reduce((n,d)=>n+['go','back'].filter(k=>!day(d)[k]).length,0),up=ds.some(d=>d>=t);
   $('sum').textContent=!ds.length?'אין אימונים בשבוע הזה':!up?'השבוע הזה כבר עבר':open===0?'הכול משובץ':open===1?'נשארה נסיעה אחת פנויה':`נשארו ${open} נסיעות פנויות`;
-  $('days').innerHTML=ds.map(d=>{const r=day(d);return`<section class="day${d<t?' past':d===t?' now':''}"><div class="hd"><h3>יום ${DAYS[D(d).getDay()]} <small>${dm(d)}${d===t?' · היום':''}</small></h3><button class="lnk" data-a="edit" data-d="${d}">הערה ושעות</button></div>
+  $('days').innerHTML=ds.map(d=>{const r=day(d);return`<section class="day${d<t?' past':d===t?' now':''}${r.cancelled?' no':''}"><div class="hd"><h3>יום ${DAYS[D(d).getDay()]} <small>${dm(d)}${d===t?' · היום':''}</small></h3><button class="lnk" data-a="edit" data-d="${d}">הערה ושעות</button></div>
   ${r.cancelled?'<p class="nt">אין אימון</p>':`<ul class="tm">${r.text.split('|').map(x=>`<li>${esc(x.trim())}</li>`).join('')}</ul>`}${r.note?`<p class="nt">${esc(r.note)}</p>`:''}
   ${r.cancelled?'':`<div class="sl">${slot(d,'go',r)}${slot(d,'back',r)}</div>`}</section>`}).join('');
 }
@@ -116,7 +117,7 @@ function pick(d,k){const seen=day(d)[k],fs=active();
   <form><label for="oth">מישהו אחר</label><div class="row" style="margin-top:4px"><input id="oth" maxlength="30" placeholder="למשל סבתא רות" value="${seen?.[0]==='~'?esc(seen.slice(1)):''}"><button>שיבוץ</button></div></form><button class="lnk" data-x>סגירה</button>`);
   $('dlg').onclick=e=>{const b=e.target.closest('button');if(!b)return;if('x' in b.dataset)close();else if('v' in b.dataset){close();assign(d,k,b.dataset.v,seen)}};
   $('dlg').querySelector('form').onsubmit=e=>{e.preventDefault();const n=$('oth').value.trim();if(!n)return;close();const f=fs.find(f=>f.name===n);assign(d,k,f?f.id:'~'+n,seen)}}
-function edit(d){const r=day(d),def=db.schedule?.[D(d).getDay()]||'';
+function edit(d){const r=day(d),def=lines((db.schedule?.[D(d).getDay()]||'').replaceAll('|','\n'));
   show(`<form><h2>יום ${DAYS[D(d).getDay()]} ${dm(d)}</h2><label for="nte">הערה</label><textarea id="nte" rows="2" maxlength="300">${esc(r.note)}</textarea><label for="hrs">שעות האימון בתאריך הזה</label><textarea id="hrs" rows="3" maxlength="300">${esc(r.text.split('|').map(x=>x.trim()).join('\n'))}</textarea>
   <div class="row"><button class="go">שמירה</button><button type="button" data-c>${r.cancelled?'יש אימון בכל זאת':'אין אימון ביום הזה'}</button><button type="button" class="lnk" data-x>סגירה</button></div></form>`);
   const old={note:db.days?.[d]?.note??null,text:db.days?.[d]?.text??null};
@@ -131,17 +132,17 @@ function add(){
 function stats(){const c=count();
   show(`<h2>סיכום נסיעות</h2>${active().map(f=>{const x=c[f.id]||{go:0,back:0};return`<div class="st"><b>${cap(f.c)}${esc(f.name)}</b><span>${x.go} הלוך, ${x.back} חזור</span></div>`}).join('')}<p class="mut">כולל נסיעות שכבר שובצו לשבועות הקרובים.</p><button class="lnk" data-x>סגירה</button>`);
   $('dlg').onclick=e=>{if(e.target.closest('[data-x]'))close()}}
-function settings(){const fs=active();
-  show(`<form><h2>משפחות ושעות קבועות</h2><p class="mut">השינוי יופיע אצל כולם. כדי להסיר משפחה, מחקו את השם.</p>${fs.map((f,i)=>`<label for="f${i}">משפחה ${i+1}</label><input id="f${i}" maxlength="30" value="${esc(f.name)}">`).join('')}<label for="fn">משפחה נוספת</label><input id="fn" maxlength="30">
+function settings(){const fs=active(),gone=fams().filter(f=>f.off);
+  show(`<form><h2>משפחות ושעות קבועות</h2><p class="mut">השינוי יופיע אצל כולם. כדי להסיר משפחה, מחקו את השם.</p>${fs.map((f,i)=>`<label for="f${i}">משפחה ${i+1}</label><input id="f${i}" maxlength="30" value="${esc(f.name)}">`).join('')}<label for="fn">משפחה נוספת</label><input id="fn" maxlength="30">${gone.length?`<p class="mut">משפחות שהוסרו</p><div class="pk">${gone.map(f=>`<button type="button" data-r="${esc(f.id)}">${cap(f.c)}להחזיר את ${esc(f.name)}</button>`).join('')}</div>`:''}
   ${DAYS.map((n,i)=>`<label for="s${i}">יום ${n}</label><textarea id="s${i}" rows="${Math.max(1,(db.schedule?.[i]||'').split('|').length)}" maxlength="300" placeholder="אין אימון">${esc((db.schedule?.[i]||'').split('|').map(x=>x.trim()).join('\n'))}</textarea>`).join('')}<div class="row"><button class="go">שמירה</button><button type="button" class="lnk" data-x>סגירה</button></div></form>`);
-  $('dlg').onclick=e=>{if(e.target.closest('[data-x]'))close()};
-  $('dlg').querySelector('form').onsubmit=async e=>{e.preventDefault();const p={};
+  $('dlg').onclick=e=>{if(e.target.closest('[data-x]'))close();const b=e.target.closest('[data-r]');if(b){close();save('families/'+b.dataset.r,{off:null},'המשפחה חזרה ללוח')}};
+  $('dlg').querySelector('form').onsubmit=async e=>{e.preventDefault();const p={},u={};
     // only what changed is written, so two people editing do not undo each other
-    fs.forEach((f,i)=>{const v=$('f'+i).value.trim();if(!v)p[`families/${f.id}/off`]=true;else if(v!==f.name)p[`families/${f.id}/name`]=v});
-    const n=$('fn').value.trim();if(n)p[`families/f${Date.now().toString(36)}/name`]=n;
-    DAYS.forEach((_,i)=>{const v=lines($('s'+i).value),o=db.schedule?.[i]||'';if(v!==lines(o.replaceAll('|','\n')))p['schedule/d'+i]=v||null});
+    fs.forEach((f,i)=>{const v=$('f'+i).value.trim();if(!v){p[`families/${f.id}/off`]=true;u[`families/${f.id}/off`]=null}else if(v!==f.name){p[`families/${f.id}/name`]=v;u[`families/${f.id}/name`]=f.name}});
+    const n=$('fn').value.trim();if(n){const x=`families/f${Date.now().toString(36)}/name`;p[x]=n;u[x]=null}
+    DAYS.forEach((_,i)=>{const v=lines($('s'+i).value),o=db.schedule?.[i]||'';if(v!==lines(o.replaceAll('|','\n'))){p['schedule/d'+i]=v||null;u['schedule/d'+i]=o||null}});
     if(!Object.keys(p).length)return close();
-    if(await save('',p,'נשמר'))close()}}
+    if(await save('',p,'נשמר',()=>save('',u)))close()}}
 function share(){const t=today(),ds=dates();
   const x=[`*${db.title||'לוח הסעות'}*`,`שבוע ${dm(week())} עד ${dm(plus(week(),6))}`,''];
   for(const d of ds){const r=day(d);x.push(`*יום ${DAYS[D(d).getDay()]} ${dm(d)}*`);if(r.cancelled)x.push('אין אימון');else x.push(...r.text.split('|').map(s=>s.trim()),`הלוך: ${r.go?who(r.go).name:'פנוי'}`,`חזור: ${r.back?who(r.back).name:'פנוי'}`);if(r.note)x.push('הערה: '+r.note);x.push('')}
@@ -150,7 +151,7 @@ function share(){const t=today(),ds=dates();
 
 document.addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(!b)return;const{a,d,k}=b.dataset;
   if(a==='prev'||a==='next'){off+=a==='next'?1:-1;paint()}
-  if(a==='me')pickMe();if(a==='pick')pick(d,k);if(a==='edit')edit(d);if(a==='add')add();if(a==='set')settings();if(a==='stats')stats();if(a==='share')share();
+  if(a==='now'){off=0;paint()}if(a==='me')pickMe();if(a==='pick')pick(d,k);if(a==='edit')edit(d);if(a==='add')add();if(a==='set')settings();if(a==='stats')stats();if(a==='share')share();
   if(a==='take'){const go=()=>assign(d,k,me,null);active().some(f=>f.id===me)?go():pickMe(go)}});
 // schedule keys are d0..d6: plain numbers would come back from Firebase as an array
 const norm=t=>t&&{...t,schedule:Object.fromEntries(Object.entries(t.schedule||{}).map(([k,v])=>[k.replace('d',''),v]))};
